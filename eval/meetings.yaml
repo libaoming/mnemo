@@ -1,0 +1,77 @@
+# 记忆层评估语料：4 场会议，跨度 5 周
+#
+# 设计意图：这不是随便编的对话。每一场都埋了后续会议要推翻、修正或追问的东西——
+# 单场会议看不出价值，四场连起来才是这个产品要解决的问题。
+#
+# turn 只记 speaker + text，不记时间戳：时间戳由合成脚本按 say 输出的真实时长生成
+# （同 meet-scribe/docs/spike-sherpa/make_gt.sh 的做法），claim 靠 (meeting, turn) 定位。
+# 这样语料和时间轴解耦，改一句话不会让所有时间戳失效。
+
+speakers:
+  zhou: { name: "周涛", role: "产品负责人", voice: "Tingting" }
+  wang: { name: "王磊", role: "客户端", voice: "Meijia" }
+  chen: { name: "陈静", role: "后端 / 语音", voice: "Sinji" }
+  liu: { name: "刘悦", role: "测试", voice: "Tingting" }
+  zhang: { name: "张总", role: "客户方", voice: "Meijia" }
+
+meetings:
+  - id: M1
+    date: "2026-06-12"
+    title: "1.2 版发布评审"
+    turns:
+      - { speaker: zhou, text: "各位，今天评审青柚小程序一点二版的发布计划，我们逐项过。" }
+      - { speaker: wang, text: "客户端这边主要功能都合了，剩下新用户引导页还没做完，大概还要一周。" }
+      - { speaker: zhou, text: "一周太久了。这个版本先聚焦稳定性，引导页挪到一点三版。" }
+      - { speaker: wang, text: "好，那我把引导页的分支先挂起来。" }
+      - { speaker: chen, text: "语音通话上周真机测试掉线了三次，我怀疑是网络抖动导致的。" }
+      - { speaker: zhou, text: "这个是发布阻塞项。王磊你来排查，下周三之前给出结论。" }
+      - { speaker: wang, text: "可以，我下周三之前出结论。" }
+      - { speaker: liu, text: "测试这边需要一个稳定的包，什么时候能给我？" }
+      - { speaker: zhou, text: "本周五完成内部测试包，六月十七号提交审核。" }
+      - { speaker: liu, text: "那我按六月十七号提审倒排测试计划。" }
+      - { speaker: zhou, text: "好，就这样定了，散会。" }
+
+  - id: M2
+    date: "2026-06-19"
+    title: "周会"
+    turns:
+      - { speaker: zhou, text: "先过上周的待办。王磊，语音掉线的结论呢？" }
+      - { speaker: wang, text: "查清楚了，不是网络问题。是我们软件开发包的重连逻辑有缺陷，断线之后没有退避，一直重连把连接打死了。" }
+      - { speaker: zhou, text: "那修复要多久？" }
+      - { speaker: wang, text: "改起来不难，但我下周休假一周。" }
+      - { speaker: zhou, text: "那这个转给陈静。陈静你接手重连逻辑的修复。" }
+      - { speaker: chen, text: "好，我接。" }
+      - { speaker: liu, text: "提审时间还是六月十七号吗？已经过了。" }
+      - { speaker: zhou, text: "提审推迟了，因为掉线问题还没修完，新日期等修复完再定。" }
+      - { speaker: liu, text: "那内测范围呢？我是按五十人准备的。" }
+      - { speaker: zhou, text: "内测先按五十人，够用。" }
+      - { speaker: chen, text: "我这边还有个问题，语音识别在嘈杂环境下准确率明显下降，但这个不是发布阻塞项。" }
+      - { speaker: zhou, text: "记一下，一点三版再看。" }
+
+  - id: M3
+    date: "2026-07-03"
+    title: "变更评审"
+    turns:
+      - { speaker: zhou, text: "今天讲两件事，一个是排期，一个是引导页。" }
+      - { speaker: chen, text: "重连逻辑修好了，压测两千次断线全部正常恢复。" }
+      - { speaker: zhou, text: "好。那我们定七月八号提交审核。" }
+      - { speaker: liu, text: "七月八号我这边来得及。" }
+      - { speaker: zhou, text: "第二件事，引导页。上个月我们决定挪到一点三版，现在我想改回来，这个版本就做。" }
+      - { speaker: wang, text: "为什么改？我这边分支已经挂了三周了。" }
+      - { speaker: zhou, text: "因为上周的用户访谈里，五个新用户有四个第一次打开不知道该干什么，直接退出了。这个不解决，稳定性做得再好也没用。" }
+      - { speaker: wang, text: "明白了，那我这周把分支捡起来，大概三天。" }
+      - { speaker: zhou, text: "好，引导页这个版本做，王磊负责，七月六号之前合进来。" }
+      - { speaker: liu, text: "那我七月六号之后重新跑一轮全量回归。" }
+
+  - id: M4
+    date: "2026-07-17"
+    title: "客户对齐"
+    turns:
+      - { speaker: zhou, text: "今天跟客户同步一点二版的发布情况。" }
+      - { speaker: zhang, text: "我们希望内测范围扩大到两百人，覆盖三个城市的门店。" }
+      - { speaker: zhou, text: "原计划是五十人。两百人的话，我们的语音并发要重新压测。" }
+      - { speaker: chen, text: "两百人同时在线的话，现在的并发上限是一百二十，需要扩容。" }
+      - { speaker: zhou, text: "那我们答应两百人，但发布往后推一周。陈静负责扩容，七月二十四号之前完成。" }
+      - { speaker: chen, text: "可以。" }
+      - { speaker: zhang, text: "另外能不能提供通话录音的导出？" }
+      - { speaker: zhou, text: "这个涉及合规，我们内部确认后回复，本周内给答复。" }

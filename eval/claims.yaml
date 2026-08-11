@@ -1,0 +1,230 @@
+# Ground truth claim 台账：人工从 meetings.yaml 抽出，共 22 条
+#
+# 这是记忆层「应该」还原出来的东西。系统抽得多、抽得少、抽错关系，都在这里被对照出来。
+#
+# 字段约定：
+#   type          decision 决定 / commitment 承诺 / fact 事实 / open_question 未决
+#   entity        跨会议聚合的锚点。同一 entity 的 claim 按时间排列 = 一个决定的生命周期
+#   status        active 现行 / superseded 被推翻 / resolved 已兑现 / open 悬着
+#   supersedes    本条推翻了哪条（决策变更）
+#   contradicts   本条与哪条事实矛盾（事实修正，不是决策变更 —— 两者要分开）
+#   rationale     支撑本条的理由 claim。产品的高光时刻靠它：不只答「改成什么」，还答「为什么改」
+
+claims:
+  # ── M1 2026-06-12 发布评审 ────────────────────────────
+  - id: c001
+    meeting: M1
+    turns: [3]
+    type: decision
+    entity: 引导页
+    speaker: zhou
+    text: "新用户引导页挪到 1.2 之后的 1.3 版，本版本聚焦稳定性"
+    status: superseded
+    superseded_by: c015
+
+  - id: c002
+    meeting: M1
+    turns: [6, 7]
+    type: commitment
+    entity: 语音掉线
+    speaker: wang
+    text: "王磊在 6 月 17 日前给出语音掉线的排查结论"
+    status: resolved
+    resolved_by: c007
+
+  - id: c003
+    meeting: M1
+    turns: [5]
+    type: fact
+    entity: 语音掉线
+    speaker: chen
+    text: "语音通话真机测试中掉线三次"
+    status: active
+
+  - id: c004
+    meeting: M1
+    turns: [9]
+    type: decision
+    entity: 提审日期
+    speaker: zhou
+    text: "6 月 17 日提交审核"
+    status: superseded
+    superseded_by: c010
+
+  - id: c005
+    meeting: M1
+    turns: [9]
+    type: decision
+    entity: 测试节奏
+    speaker: zhou
+    text: "6 月 12 日当周周五完成内部测试包"
+    status: active
+
+  - id: c006
+    meeting: M1
+    turns: [5]
+    type: fact
+    entity: 语音掉线
+    speaker: chen
+    text: "掉线疑因网络抖动导致（推测，未验证）"
+    status: superseded
+    contradicted_by: c007
+
+  # ── M2 2026-06-19 周会 ────────────────────────────────
+  - id: c007
+    meeting: M2
+    turns: [2]
+    type: fact
+    entity: 语音掉线
+    speaker: wang
+    text: "掉线根因是 SDK 重连逻辑缺少退避，断线后持续重连打死连接"
+    status: active
+    contradicts: c006
+
+  - id: c008
+    meeting: M2
+    turns: [5, 6]
+    type: commitment
+    entity: 语音掉线
+    speaker: chen
+    text: "陈静接手 SDK 重连逻辑的修复（原由王磊负责，因其休假转出）"
+    status: resolved
+    resolved_by: c013
+    rationale: c009
+
+  - id: c009
+    meeting: M2
+    turns: [4]
+    type: fact
+    entity: 人员
+    speaker: wang
+    text: "王磊 6 月 22 日当周休假一周"
+    status: active
+
+  - id: c010
+    meeting: M2
+    turns: [8]
+    type: decision
+    entity: 提审日期
+    speaker: zhou
+    text: "提审推迟，新日期待掉线修复完成后再定"
+    status: superseded
+    supersedes: c004
+    superseded_by: c014
+
+  - id: c011
+    meeting: M2
+    turns: [10]
+    type: decision
+    entity: 内测范围
+    speaker: zhou
+    text: "内测范围按 50 人"
+    status: superseded
+    superseded_by: c018
+
+  - id: c012
+    meeting: M2
+    turns: [11, 12]
+    type: open_question
+    entity: 语音识别
+    speaker: chen
+    text: "嘈杂环境下语音识别准确率明显下降，非发布阻塞项，1.3 版再看"
+    status: open
+
+  # ── M3 2026-07-03 变更评审 ────────────────────────────
+  - id: c013
+    meeting: M3
+    turns: [2]
+    type: fact
+    entity: 语音掉线
+    speaker: chen
+    text: "SDK 重连修复完成，压测两千次断线全部正常恢复"
+    status: active
+
+  - id: c014
+    meeting: M3
+    turns: [3]
+    type: decision
+    entity: 提审日期
+    speaker: zhou
+    text: "7 月 8 日提交审核"
+    status: active
+    supersedes: c010
+
+  - id: c015
+    meeting: M3
+    turns: [5, 9]
+    type: decision
+    entity: 引导页
+    speaker: zhou
+    text: "引导页改为本版本（1.2）就做，由王磊负责"
+    status: active
+    supersedes: c001
+    rationale: c016
+
+  - id: c016
+    meeting: M3
+    turns: [7]
+    type: fact
+    entity: 引导页
+    speaker: zhou
+    text: "用户访谈中 5 个新用户有 4 个首次打开不知道该做什么并直接退出"
+    status: active
+
+  - id: c017
+    meeting: M3
+    turns: [9]
+    type: commitment
+    entity: 引导页
+    speaker: wang
+    text: "王磊在 7 月 6 日前把引导页合入"
+    status: open
+
+  # ── M4 2026-07-17 客户对齐 ────────────────────────────
+  - id: c018
+    meeting: M4
+    turns: [5]
+    type: decision
+    entity: 内测范围
+    speaker: zhou
+    text: "内测范围扩大到 200 人，覆盖三个城市门店"
+    status: active
+    supersedes: c011
+    rationale: c019
+
+  - id: c019
+    meeting: M4
+    turns: [4]
+    type: fact
+    entity: 语音并发
+    speaker: chen
+    text: "当前语音并发上限为 120 人同时在线"
+    status: active
+
+  - id: c020
+    meeting: M4
+    turns: [5]
+    type: commitment
+    entity: 语音并发
+    speaker: chen
+    text: "陈静在 7 月 24 日前完成并发扩容"
+    status: open
+
+  - id: c021
+    meeting: M4
+    turns: [8]
+    type: open_question
+    entity: 合规
+    speaker: zhou
+    text: "通话录音导出涉及合规，内部确认后本周内答复客户"
+    status: open
+
+  - id: c022
+    meeting: M4
+    turns: [5]
+    type: decision
+    entity: 发布节奏
+    speaker: zhou
+    text: "发布整体往后推一周"
+    status: active
+    rationale: c018

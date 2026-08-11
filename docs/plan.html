@@ -1,0 +1,845 @@
+<title>会议记忆体 · 项目策划</title>
+
+<style>
+  :root {
+    --ground: #EEF1F0;
+    --surface: #F7F9F8;
+    --surface-2: #E4E9E8;
+    --ink: #16262A;
+    --ink-soft: #33474C;
+    --muted: #5C6E72;
+    --line: #CBD5D3;
+    --line-soft: #DDE4E2;
+    --accent: #0E7C7B;
+    --accent-soft: #D7E7E5;
+    --ok: #2F6E4F;
+    --ok-bg: #DCEBE1;
+    --warn: #8A6A1F;
+    --warn-bg: #F0E7CE;
+    --risk: #A6402F;
+    --risk-bg: #F3DFDA;
+
+    --f-display: "Songti SC", "STSong", "Source Han Serif SC", ui-serif, Georgia, serif;
+    --f-body: "PingFang SC", -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Hiragino Sans GB", sans-serif;
+    --f-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground: #0E1618;
+      --surface: #162225;
+      --surface-2: #1E2E32;
+      --ink: #E4EAE8;
+      --ink-soft: #C2CECC;
+      --muted: #8CA09E;
+      --line: #2C4045;
+      --line-soft: #223236;
+      --accent: #2FAFAA;
+      --accent-soft: #17383A;
+      --ok: #6FBF92;
+      --ok-bg: #1A3529;
+      --warn: #D2B25E;
+      --warn-bg: #332C15;
+      --risk: #E08571;
+      --risk-bg: #3A211B;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --ground: #0E1618;
+    --surface: #162225;
+    --surface-2: #1E2E32;
+    --ink: #E4EAE8;
+    --ink-soft: #C2CECC;
+    --muted: #8CA09E;
+    --line: #2C4045;
+    --line-soft: #223236;
+    --accent: #2FAFAA;
+    --accent-soft: #17383A;
+    --ok: #6FBF92;
+    --ok-bg: #1A3529;
+    --warn: #D2B25E;
+    --warn-bg: #332C15;
+    --risk: #E08571;
+    --risk-bg: #3A211B;
+  }
+
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--f-body);
+    font-size: 16px;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    display: grid;
+    grid-template-columns: minmax(1.25rem, 1fr) min(44rem, 100%) minmax(1.25rem, 1fr);
+    row-gap: 0;
+    padding: 0 0 6rem;
+  }
+  .page > * { grid-column: 2; }
+  .page > .wide {
+    grid-column: 1 / -1;
+    width: 100%;
+    max-width: 68rem;
+    justify-self: center;
+    padding: 0 1.25rem;
+    box-sizing: border-box;
+  }
+
+  /* ---------- hero ---------- */
+  .hero { padding: 5rem 0 0; }
+  .eyebrow {
+    font-family: var(--f-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 1.5rem;
+  }
+  .hero h1 {
+    font-family: var(--f-display);
+    font-weight: 600;
+    font-size: clamp(1.9rem, 5.2vw, 2.9rem);
+    line-height: 1.35;
+    letter-spacing: 0.01em;
+    text-wrap: balance;
+    margin: 0 0 1.5rem;
+  }
+  .hero .lede {
+    font-size: 1.05rem;
+    color: var(--ink-soft);
+    margin: 0 0 2.5rem;
+    max-width: 34em;
+  }
+
+  /* 时间刻度线：编码产品核心机制——每条结论都能点回音频那一秒 */
+  .scale { margin: 0 0 2rem; }
+  .scale-rule {
+    height: 26px;
+    border-bottom: 1px solid var(--line);
+    background-image: repeating-linear-gradient(to right, var(--line) 0 1px, transparent 1px 100%);
+    background-size: 11px 8px;
+    background-position: bottom left;
+    background-repeat: repeat-x;
+  }
+  .scale-marks {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--f-mono);
+    font-size: 0.68rem;
+    color: var(--muted);
+    padding-top: 0.45rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .scale-marks span:nth-child(2) { color: var(--accent); }
+
+  .meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: 1px;
+    background: var(--line-soft);
+    border: 1px solid var(--line-soft);
+    margin: 0 0 4.5rem;
+  }
+  .meta div { background: var(--surface); padding: 0.9rem 1rem; }
+  .meta dt {
+    font-family: var(--f-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 0.3rem;
+  }
+  .meta dd { margin: 0; font-size: 0.9rem; font-weight: 500; }
+
+  /* ---------- sections ---------- */
+  section { padding: 0 0 3.75rem; }
+  .sec-head { margin: 0 0 1.75rem; }
+  .sec-head .kicker {
+    font-family: var(--f-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin: 0 0 0.7rem;
+  }
+  .sec-head .kicker::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+  }
+  h2 {
+    font-family: var(--f-display);
+    font-weight: 600;
+    font-size: 1.5rem;
+    line-height: 1.5;
+    margin: 0;
+    text-wrap: balance;
+  }
+  h3 {
+    font-family: var(--f-body);
+    font-weight: 600;
+    font-size: 1rem;
+    margin: 2.25rem 0 0.75rem;
+    color: var(--ink);
+  }
+  p { margin: 0 0 1.15rem; }
+  ul, ol { margin: 0 0 1.15rem; padding-left: 1.3rem; }
+  li { margin: 0 0 0.5rem; }
+  strong { font-weight: 600; }
+  em { font-style: normal; color: var(--accent); font-weight: 600; }
+  a { color: var(--accent); }
+  a:focus-visible, .toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  .callout {
+    border-left: 3px solid var(--accent);
+    background: var(--surface);
+    padding: 1.1rem 1.25rem;
+    margin: 0 0 1.5rem;
+  }
+  .callout p:last-child { margin-bottom: 0; }
+  .callout.risk { border-left-color: var(--risk); }
+
+  /* ---------- tables ---------- */
+  .scroll { overflow-x: auto; margin: 0 0 1.5rem; }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 0.87rem;
+    line-height: 1.6;
+    min-width: 42rem;
+  }
+  th, td {
+    text-align: left;
+    vertical-align: top;
+    padding: 0.7rem 0.9rem;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  thead th {
+    font-family: var(--f-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 400;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  tbody tr:last-child td { border-bottom: 1px solid var(--line); }
+  td.id { font-family: var(--f-mono); color: var(--accent); white-space: nowrap; font-size: 0.82rem; }
+
+  .pill {
+    display: inline-block;
+    font-family: var(--f-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.04em;
+    padding: 0.15rem 0.5rem;
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+  .pill.ok { background: var(--ok-bg); color: var(--ok); }
+  .pill.warn { background: var(--warn-bg); color: var(--warn); }
+  .pill.risk { background: var(--risk-bg); color: var(--risk); }
+  .pill.mute { background: var(--surface-2); color: var(--muted); }
+
+  /* ---------- diagrams ---------- */
+  figure { margin: 0 0 1.75rem; }
+  pre {
+    font-family: var(--f-mono);
+    font-size: 0.78rem;
+    line-height: 1.65;
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    padding: 1.25rem;
+    overflow-x: auto;
+    margin: 0;
+    color: var(--ink-soft);
+    tab-size: 2;
+  }
+  figcaption {
+    font-family: var(--f-mono);
+    font-size: 0.7rem;
+    color: var(--muted);
+    padding-top: 0.6rem;
+    letter-spacing: 0.03em;
+  }
+
+  /* ---------- 架构盒子图 ---------- */
+  .arch { display: flex; flex-direction: column; margin: 0 0 0.75rem; }
+  .layer { border: 1px solid var(--line); background: var(--surface); padding: 1.1rem 1.25rem; }
+  .layer .lt {
+    font-family: var(--f-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    margin: 0 0 0.75rem;
+  }
+  .layer .lt b {
+    font-family: var(--f-body);
+    font-size: 0.95rem;
+    letter-spacing: 0;
+    color: var(--ink);
+    margin-right: 0.55rem;
+  }
+  .layer .sub { margin: 0; font-size: 0.87rem; color: var(--ink-soft); }
+  .arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    padding: 0.5rem 0;
+    font-family: var(--f-mono);
+    font-size: 0.7rem;
+    color: var(--muted);
+    min-height: 1.6rem;
+    box-sizing: border-box;
+  }
+  .arrow::before { content: "↓"; color: var(--accent); font-size: 1rem; line-height: 1; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr)); gap: 0.75rem; }
+  .card { border: 1px solid var(--line-soft); background: var(--ground); padding: 0.9rem 1rem; }
+  .card h4 {
+    margin: 0 0 0.55rem;
+    font-size: 0.92rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .card ul { margin: 0; padding-left: 1rem; font-size: 0.82rem; color: var(--ink-soft); }
+  .card ul li { margin: 0 0 0.3rem; }
+  .card ul li:last-child { margin-bottom: 0; }
+  .card.star { border-color: var(--accent); background: var(--accent-soft); }
+  .card.star h4 { color: var(--accent); }
+  .card.star .pill { background: var(--accent); color: var(--surface); }
+  .exits { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.55rem; }
+  .exits li { display: grid; grid-template-columns: minmax(4.5rem, auto) 1fr; gap: 0.85rem; margin: 0; font-size: 0.87rem; }
+  .exits b { font-weight: 600; }
+  .exits span { color: var(--ink-soft); }
+
+  /* ---------- flow ---------- */
+  .flow { list-style: none; padding: 0; margin: 0 0 1.5rem; counter-reset: step; }
+  .flow li {
+    display: grid;
+    grid-template-columns: 2.2rem 1fr;
+    gap: 0.9rem;
+    padding: 0.9rem 0;
+    border-bottom: 1px solid var(--line-soft);
+    margin: 0;
+  }
+  .flow li:last-child { border-bottom: none; }
+  .flow li::before {
+    counter-increment: step;
+    content: counter(step, decimal-leading-zero);
+    font-family: var(--f-mono);
+    font-size: 0.75rem;
+    color: var(--accent);
+    padding-top: 0.28rem;
+  }
+  .flow li > b,
+  .flow li > span { grid-column: 2; min-width: 0; }
+  .flow b { display: block; font-weight: 600; font-size: 0.94rem; margin-bottom: 0.2rem; }
+  .flow li > span { font-size: 0.87rem; color: var(--ink-soft); }
+  .flow .hl { color: var(--accent); font-weight: 600; }
+
+  /* ---------- QA ---------- */
+  .qa { border-top: 1px solid var(--line); }
+  .qa > div { border-bottom: 1px solid var(--line-soft); padding: 1.25rem 0; }
+  .qa .q {
+    font-family: var(--f-display);
+    font-size: 1.02rem;
+    font-weight: 600;
+    margin: 0 0 0.7rem;
+  }
+  .qa .nail {
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+    margin: 0;
+    padding-left: 0.9rem;
+    border-left: 2px solid var(--accent-soft);
+  }
+
+  /* ---------- footer ---------- */
+  .next { background: var(--surface); border: 1px solid var(--line-soft); padding: 1.75rem; }
+  .next h2 { font-size: 1.25rem; margin-bottom: 1.25rem; }
+  .next ol { margin: 0; padding-left: 1.2rem; }
+  .next li { margin-bottom: 0.9rem; }
+  .next li:last-child { margin-bottom: 0; }
+
+  .toggle {
+    position: fixed; top: 1rem; right: 1rem;
+    font-family: var(--f-mono); font-size: 0.7rem;
+    background: var(--surface); color: var(--muted);
+    border: 1px solid var(--line); padding: 0.35rem 0.6rem;
+    cursor: pointer; border-radius: 2px; z-index: 10;
+  }
+  .toggle:hover { color: var(--accent); border-color: var(--accent); }
+
+  @media (max-width: 640px) {
+    .hero { padding-top: 3rem; }
+    body { font-size: 15px; }
+  }
+</style>
+
+<button class="toggle" id="tg" type="button">明 / 暗</button>
+
+<div class="page">
+
+  <header class="hero">
+    <p class="eyebrow">项目策划 · 2026-08-11</p>
+    <h1>会议纪要不是问题。<br>问题是三个月后，没人记得当初为什么这么定。</h1>
+    <p class="lede">一个求职作品集级项目的完整策划：抄 Cap 的骨架（本地壁垒 + 分享环 + open-core），把内核换成你能在白板上讲二十分钟的东西——跨会议记忆。</p>
+
+    <div class="scale" aria-hidden="true">
+      <div class="scale-rule"></div>
+      <div class="scale-marks"><span>00:00</span><span>14:32 ← 排期是在这一秒定的</span><span>41:07</span></div>
+    </div>
+
+    <dl class="meta">
+      <div><dt>首要目的</dt><dd>求职作品集</dd></div>
+      <div><dt>体量</dt><dd>6 周 / 7 切片</dd></div>
+      <div><dt>平台</dt><dd>macOS v1</dd></div>
+      <div><dt>可复用家底</dt><dd>meet-scribe 7/8 passing</dd></div>
+    </dl>
+  </header>
+
+  <!-- 01 -->
+  <section>
+    <div class="sec-head">
+      <p class="kicker">立论</p>
+      <h2>记忆单位错了，所以问题解决不了</h2>
+    </div>
+    <p>Granola、飞书妙记这类工具的记忆单位是<strong>一场会议</strong>。它们把你潦草的笔记补成完整纪要，做得很好——然后那份纪要就死在文档库里，跟上一场、下一场没有任何关系。</p>
+    <p>而真实的痛点从来不在会中，在会后三个月：<em>「这个排期到底什么时候定的？当时谁反对过？后来为什么改了？」</em> 没人答得上来，因为每场会都是孤岛。</p>
+    <p>所以这个项目的记忆单位不是会议，是<strong>一个决定、一个承诺、一个未决问题的生命周期</strong>——它跨越很多场会议存在。</p>
+
+    <div class="scroll">
+      <table>
+        <thead><tr><th>维度</th><th>Granola / 飞书妙记</th><th>本项目</th></tr></thead>
+        <tbody>
+          <tr><td>记忆单位</td><td>单场会议</td><td>跨会议实体（人 / 项目 / 承诺 / 未决）</td></tr>
+          <tr><td>你会问它</td><td>「这场会讲了什么」</td><td>「这个决定何时定的，当时反对意见是什么」</td></tr>
+          <tr><td>音频去处</td><td>上云处理</td><td>全本地，不出这台机器</td></tr>
+          <tr><td>形态</td><td>订阅制 SaaS</td><td>开源 + 自托管，云托管可选</td></tr>
+          <tr><td>它更强的地方</td><td>转写质量、英文、协作、生态</td><td class="mute">——（不跟它比这些）</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>名字候选</strong>（待你定）：<code>mnemo</code>（记忆女神 Mnemosyne，短、域名友好，<span class="pill ok">推荐</span>）· <code>stele</code>（石碑，刻下不可改的记录）· <code>留痕</code>（中文语境更直白）。</p>
+  </section>
+
+  <!-- 02 -->
+  <section>
+    <div class="sec-head">
+      <p class="kicker">为什么这个题配得上你的简历</p>
+      <h2>它同时证明三件事，而多数作品集只证明第一件</h2>
+    </div>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>要证明的</th><th>这个项目怎么证明</th><th>证据来自</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>做成过事</strong><br><span class="pill mute">端到端出货</span></td>
+            <td>不是 demo，是你自己每天在用的东西——包括一次真实的线上事故与修复（录音进程忘停，连录 3 天 8 小时、431MB、麦克风独占 80 小时，根因是无时长上限，修复是双路径在 wait 处合流）。<strong>敢讲事故的人，面试官当资深信号读。</strong></td>
+            <td>meet-scribe F08</td>
+          </tr>
+          <tr>
+            <td><strong>对 agent 有判断力</strong><br><span class="pill mute">核心难点</span></td>
+            <td>记忆层的三个真决策：什么值得写进长期记忆、新旧冲突时听谁的、召回时给多少上下文预算。这三个问题没有标准答案，只能靠取舍——正是面试想听的。</td>
+            <td>agent-memory-kit</td>
+          </tr>
+          <tr>
+            <td><strong>有评估素养</strong><br><span class="pill mute">最稀缺</span></td>
+            <td>给记忆层配 eval：召回集、冲突用例、引用强制的拒答率。能拿出数字说「我知道它对不对」，而不是「感觉挺好」。</td>
+            <td>eval-engine / autoevolve</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout risk">
+      <p><strong>刻意不抄 Cap 的难点。</strong> Cap 值钱的部分是 Rust 干系统级录屏编码。你啃六周下来，面试官只会问「所以这跟 AI 产品岗有什么关系」。要抄的是它的骨架，不是它的难点。</p>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section class="wide">
+    <div class="sec-head">
+      <p class="kicker">架构</p>
+      <h2>分层：难点集中在一处，其余全是已验证的搬运</h2>
+    </div>
+    <figure>
+      <div class="arch">
+        <div class="layer">
+          <p class="lt"><b>mnemo.app</b> Tauri v2 · macOS</p>
+          <p class="sub">菜单栏录制条 / 会议列表 / 纪要视图 / 记忆检索框</p>
+        </div>
+
+        <div class="arrow">IPC</div>
+
+        <div class="layer">
+          <p class="lt"><b>core</b> Rust</p>
+          <div class="cards">
+            <div class="card">
+              <h4>采集</h4>
+              <ul>
+                <li>CoreAudio tap + 麦克风，双轨</li>
+                <li>4h 硬上限自停</li>
+              </ul>
+            </div>
+            <div class="card">
+              <h4>转写</h4>
+              <ul>
+                <li>SpeechAnalyzer（yap）</li>
+                <li>46s → 0.54s，已实测</li>
+                <li>sherpa-onnx 分离 <span class="pill ok">已验证</span></li>
+              </ul>
+            </div>
+            <div class="card star">
+              <h4>记忆层 <span class="pill">★ 核心难点</span></h4>
+              <ul>
+                <li>实体表 / 写入闸门</li>
+                <li>冲突并存 / 召回预算</li>
+                <li>注入拆分</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="arrow">词级时间戳 × 说话人 → claim</div>
+
+        <div class="layer">
+          <p class="lt"><b>SQLite</b> 单文件 — 可备份、可拷走、可提交进仓库当测试样本</p>
+          <p class="sub">meetings · turns · entities · claims · links · evidence</p>
+        </div>
+
+        <div class="arrow"></div>
+
+        <div class="layer">
+          <p class="lt"><b>出口</b></p>
+          <ul class="exits">
+            <li><b>纪要</b><span>每条结论挂时间戳，无引用不出话</span></li>
+            <li><b>分享页</b><span>单文件 HTML，点一下跳回音频那一秒</span></li>
+            <li><b>vault</b><span>Obsidian 落盘，沿用 meet-scribe 链路</span></li>
+          </ul>
+        </div>
+      </div>
+      <figcaption>图 A · 分层架构。★ 标的那一格是唯一需要你原创设计的部分，其余三格都有已验证的实现或现成方案。</figcaption>
+    </figure>
+  </section>
+
+  <!-- 04 -->
+  <section>
+    <div class="sec-head">
+      <p class="kicker">数据流</p>
+      <h2>一次会议，从按下录音到三周后被召回</h2>
+    </div>
+    <ol class="flow">
+      <li><b>按录音</b><span>菜单栏点一下 → CoreAudio tap（系统音，抓远端说话人）+ 麦克风双轨。<strong>4h 硬上限自停</strong>——直接继承 F08 事故的教训，忘按停止是常态不是例外。</span></li>
+      <li><b>停止</b><span>双轨混流 → m4a 落本地。全程不上传。</span></li>
+      <li><b>转写</b><span>SpeechAnalyzer → 词级时间戳 JSON。实测 46s 音频耗时 0.54s、10min 耗时 3.7s，零模型下载。</span></li>
+      <li><b>分离</b><span>sherpa-onnx 出说话人区间 × 词级时间戳做 overlap 归属 → turn 列表。<span class="hl">选型已实测拍板，见下方 U2。</span></span></li>
+      <li><b>抽取</b><span>LLM 逐段抽 claim：决定 / 承诺 / 未决 / 事实。每条 claim 强制携带（会议 id、起止时间戳、说话人）三元组，缺一不准落库。</span></li>
+      <li><b>写入闸</b><span>新 claim 与已有实体比对，四条出路：新增 / 加厚证据 / <span class="hl">冲突并存</span> / 丢弃。见下方伪代码。</span></li>
+      <li><b>纪要</b><span>检索相关历史 claim 注入后生成。<span class="hl">当纪要里自动出现「这与 6/12 的决定相反」这种句子——那就是这个产品的高光时刻，也是 demo 里必须演的那一帧。</span></span></li>
+      <li><b>出口</b><span>分享页 / vault / 就留在本地，三选任意。</span></li>
+      <li><b>三周后</b><span>「PRD 排期什么时候定的？」→ 检索 → 一句答案 + 三个可点的时间戳。</span></li>
+    </ol>
+  </section>
+
+  <!-- 05 -->
+  <section class="wide">
+    <div class="sec-head">
+      <p class="kicker">核心机制</p>
+      <h2>写入闸门：整个项目最值得讲的三十行</h2>
+    </div>
+    <figure>
+<pre>FOR claim IN 本次会议抽出的 claims:
+
+    IF claim.时间戳 为空:
+        拒绝写入                          # 守约①：无引用不出话
+        CONTINUE
+
+    近邻 = 检索(claim, 实体表, top_k=5)
+
+    IF 近邻 为空:
+        写入(新实体)                       # 新话题
+
+    ELIF 语义等价(claim, 近邻):
+        加厚证据(近邻, 追加本次时间戳)      # 同一件事又提了一次
+                                           # 不新增记录，只加厚证据链
+
+    ELIF 语义矛盾(claim, 近邻):
+        并存(近邻, claim, 关系="疑似推翻")  # 守约②：绝不覆盖
+        标记(待人确认)                      # 让人裁，不让模型裁
+
+    ELSE:
+        写入(新实体, 关联=近邻)
+
+
+# 三条守约，也是白板上要讲的三句话：
+#   ① 任何 claim 没有时间戳就不准进库 —— 幻觉在入口被结构性掐死
+#   ② 模型永远只能新增和标记，不能删改既有记忆 —— 记忆不可被静默改写
+#   ③ 「冲突」是产品特性，不是 bug —— 它恰恰是用户最想知道的东西</pre>
+      <figcaption>图 B · 写入闸门伪代码。守约③ 是整个立论的落点：别的工具把冲突当噪音抹平，这里把它当成交付物。</figcaption>
+    </figure>
+  </section>
+
+  <!-- 06 -->
+  <section class="wide">
+    <div class="sec-head">
+      <p class="kicker">决策登记表</p>
+      <h2>七个决策，每个都记下被否决的备选</h2>
+    </div>
+    <p>面试问「你为什么选 X」，能答的人很多；能答「我否决了 Y，因为⋯⋯」的人很少。这张表就是为那一刻准备的。</p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>#</th><th>决策</th><th>选定</th><th>否决的备选</th><th>理由</th><th>状态</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="id">D1</td><td>平台范围</td><td>macOS 26+ only</td><td>mac + Windows 双平台</td>
+            <td>系统音频捕获是两套完全不同的实现（CoreAudio tap vs WASAPI loopback）。作品集要的是深度不是覆盖率，README 里把 Windows 写进路线图即可。</td>
+            <td><span class="pill ok">定死 v1</span></td>
+          </tr>
+          <tr>
+            <td class="id">D2</td><td>转写引擎</td><td>Apple SpeechAnalyzer（经 yap）</td><td>whisperx large-v3-turbo</td>
+            <td>已 spike 实测：46s 中文 0.54s、10min 3.7s、词级时间戳原生、系统自带零下载，仅 1 个同音字错。whisperx 要背 2.8G 模型且慢两个数量级。</td>
+            <td><span class="pill ok">定死 · 已验证</span></td>
+          </tr>
+          <tr>
+            <td class="id">D3</td><td>说话人分离</td><td>sherpa-onnx（int8）</td><td>pyannote community-1（Python sidecar）</td>
+            <td><strong>2026-08-11 已实测拍板</strong>：同一 fixture 上 DER 与 pyannote <em>并列 0.00%</em>（collar=0.25），分离快 3.7 倍，打包增量 72M vs 410M+，Rust 绑定官方支持。pyannote 那条路要把 torch 整个拖进 Tauri，一个「本地小工具」装出 400M+，产品叙事就塌了。</td>
+            <td><span class="pill ok">定死 · 已验证</span></td>
+          </tr>
+          <tr>
+            <td class="id">D4</td><td>桌面壳</td><td>Tauri v2</td><td>Electron / 就留 CLI</td>
+            <td>Electron 体积与签名成本高。「就留 CLI」看着省事，但 meet-scribe 现在正是 CLI —— 它当不了作品集的唯一原因就是没法演示。</td>
+            <td><span class="pill ok">定死</span></td>
+          </tr>
+          <tr>
+            <td class="id">D5</td><td>记忆存储</td><td>SQLite + sqlite-vec</td><td>Chroma / Qdrant 等独立服务</td>
+            <td>本地优先的产品不能要求用户先起一个服务。单文件的额外好处：整个记忆库可备份、可拷走、可作为 fixture 提交进仓库。</td>
+            <td><span class="pill warn">可复议</span></td>
+          </tr>
+          <tr>
+            <td class="id">D6</td><td>分享形态</td><td>单文件自包含 HTML 导出</td><td>云端账号 + 多租户</td>
+            <td>保留 Cap 那个「产物自带传播」的增长环，同时砍掉全部运维、权限模型和账号体系。面试时这是个加分题：<em>说得清为什么不做</em>。</td>
+            <td><span class="pill ok">定死 v1</span></td>
+          </tr>
+          <tr>
+            <td class="id">D7</td><td>LLM 供应</td><td>可切换，默认 claude -p，可切本地</td><td>绑死单一供应商</td>
+            <td>记忆层必须能证明「换个模型不塌」。这不只是工程洁癖——它是面试的直接考点：你的系统的能力，有多少来自你的设计，有多少只是租来的。</td>
+            <td><span class="pill ok">定死</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 07 -->
+  <section class="wide">
+    <div class="sec-head">
+      <p class="kicker">切片</p>
+      <h2>七个切片，每个都带可验证的出口</h2>
+    </div>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>切片</th><th>目标</th><th>exit criteria（真跑得出来的）</th><th>周</th></tr></thead>
+        <tbody>
+          <tr><td class="id">S0</td><td>炸掉三个未知</td><td><span class="pill ok">U2 已完成</span> <span class="pill ok">U3 已完成</span> 剩 U1（真实录音）+ Rust 最小 demo</td><td>1</td></tr>
+          <tr><td class="id">S1</td><td>核心管线（无 UI）</td><td>一条命令：音频 → <code>turns.json</code>（带说话人 + 词级时间戳），双人 fixture 跑通</td><td>0.5</td></tr>
+          <tr><td class="id">S2</td><td>claim 抽取与落库</td><td>同一 fixture → SQLite 出现 ≥15 条 claim，随机抽 5 条都能回溯到音频的具体秒</td><td>0.5</td></tr>
+          <tr><td class="id">S3</td><td><strong>★ 记忆层</strong></td><td>三个 fixture 会议（其中一场明确推翻前议）跑完：冲突被并存并标记而非覆盖；20 问召回集达标</td><td>1.5</td></tr>
+          <tr><td class="id">S4</td><td>纪要 + 引用强制</td><td>纪要每条结论都有时间戳；注入一条无证据的假 claim，模型必须拒答而不是圆出来</td><td>0.5</td></tr>
+          <tr><td class="id">S5</td><td>桌面壳</td><td>菜单栏录音 → 列表 → 纪要，全程不碰终端；4h 硬上限在 UI 上可见</td><td>1.5</td></tr>
+          <tr><td class="id">S6</td><td>分享页 + 叙事包</td><td>导出的单文件 HTML 点时间戳能回放；架构讲解页 + 20 分钟白板脚本 + 3 分钟 demo 录屏</td><td>0.5</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout">
+      <p><strong>S6 不是收尾装饰，是这个项目的交付物本身。</strong> 求职作品集里，没被讲清楚的代码等于没写。那份 3 分钟 demo 录屏和 20 分钟白板脚本，价值不低于 S3 的代码。</p>
+    </div>
+  </section>
+
+  <!-- 08 -->
+  <section>
+    <div class="sec-head">
+      <p class="kicker">S0 头号未知</p>
+      <h2>三件必须先炸掉的事，其中一件能推翻整个技术栈</h2>
+    </div>
+    <h3>U1 · 真实收音下 SpeechAnalyzer 还准吗</h3>
+    <p>已有的 spike 用的是 <code>say</code> 合成音——干净样本。真实会议是「手机放桌子中央」，混响、串音、多人抢话。<strong>验证口径</strong>：一段脱敏真实录音（≥20min、≥3 人），人工标注 50 句，算字错率。这条已经挂在 meet-scribe 的待办里，顺手就做。</p>
+
+    <h3>U2 · Rust 侧能不能做说话人分离 <span class="pill ok">2026-08-11 已炸掉</span></h3>
+    <p>实测结论：<strong>能，而且比 pyannote 更适合这个产品。</strong> 在同一 fixture 上——</p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th></th><th>sherpa-onnx</th><th>pyannote community-1</th></tr></thead>
+        <tbody>
+          <tr><td>DER（collar=0.25 惯例）</td><td><strong>0.00%</strong></td><td><strong>0.00%</strong></td></tr>
+          <tr><td>DER（collar=0 严格）</td><td>1.07%（int8）</td><td>1.27%</td></tr>
+          <tr><td>说话人数 / 段数 / 混淆</td><td>2 / 6 / 0.00% ✅</td><td>2 / 6 / 0.00% ✅</td></tr>
+          <tr><td>分离耗时（46s 音频）</td><td><strong>5.47s（8.5x 实时）</strong></td><td>20.11s（2.3x 实时）</td></tr>
+          <tr><td>打包增量</td><td><strong>≈ 72M</strong></td><td>≈ 410M+（torch 就 373M）</td></tr>
+          <tr><td>Rust 绑定</td><td>✅ 官方 example + sherpa-rs crate</td><td>❌ 只能 Python sidecar</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>int8 量化版<em>反而更准</em>（严格 DER 1.07% vs fp32 1.53%），模型还小 4 倍。模型走 GitHub Releases，国内直连可下，不用绕 HF。<strong>D3 就此拍板，D4（Tauri）的技术栈风险随之解除。</strong></p>
+    <div class="callout risk">
+      <p><strong>但这个 0.00% 要打折看。</strong> fixture 里说话人 B 被变调 -4 半音——生成脚本的注释写着「两个 say 音色都偏女声，embedding 距离不够会被聚成一人」。<em>难度是被人为放宽过的</em>，两条路线都吃了这个便宜。正确表述是「同等难度下 sherpa 不劣于 pyannote」，不是「sherpa 在真实会议够用」。3 人以上、抢话重叠、混响串音全部未测，跟 U1 合并验证。</p>
+      <p>另外<strong>还没做 Rust 侧真实编译链接</strong>，只确认了官方 example 与 crate 存在。S0 收尾前要跑通一个最小 Rust demo 才算真正关闭这个未知。</p>
+    </div>
+    <p><strong>兜底方案不变</strong>：真实场景翻车就退到「双轨分离」（麦克风一轨、系统音一轨，天然两个说话人，不需要任何模型），把多人分离推到 v1.1。这个降级很干净，不影响记忆层的任何设计。</p>
+
+    <h3>U3 · 记忆层没有 ground truth，怎么评 <span class="pill ok">2026-08-11 已炸掉</span></h3>
+    <p>做的时候发现一件事：<strong>要有召回集，先得有会议语料</strong>——20 个问题必须指向具体的历史，否则标不出标准答案。所以这一步实际造了四样东西，全部零代码、纯手写：</p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>产出</th><th>内容</th><th>作用</th></tr></thead>
+        <tbody>
+          <tr><td><code>meetings.yaml</code></td><td>4 场会议、跨度 5 周、41 句对话</td><td>每场都埋了后续要推翻或追问的东西；单场看不出价值，四场连起来才是产品</td></tr>
+          <tr><td><code>claims.yaml</code></td><td>22 条 claim，其中 <strong>5 条被后来推翻</strong></td><td>带 supersedes / contradicts / rationale 关系——记忆层要还原的就是这张关系图</td></tr>
+          <tr><td><code>recall_set.yaml</code></td><td>20 问，六类题型，13 train / 7 held_out</td><td>验收标准</td></tr>
+          <tr><td><code>RUBRIC.md</code></td><td>三维判分口径 + judge 校准流程</td><td>写在任何代码之前</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>六类题型各考一件事：<strong>retrieval</strong> 找得回来吗（地板）· <strong>conflict</strong> 矛盾时是并存还是静默覆盖（★立身之本）· <strong>refusal</strong> 没证据时敢说不知道吗 · <strong>temporal</strong> 能还原一个决定的演变吗 · <strong>attribution</strong> 谁承诺的 · <strong>distractor</strong> 抗 Goodhart。</p>
+    <div class="callout">
+      <p><strong>最关键的设计是 <code>must_not_cite</code>。</strong> 只有「必须召回什么」的话，系统会学到「多召回就是好」——召回率一路涨到 100%，纪要被无关历史淹没，指标全绿而产品变废。所以每道诱饵题都写明了<em>哪些 claim 出现即扣分</em>。</p>
+      <p>比如 q19 问「围绕稳定性做了哪些决定」，语料里 6/12 那句原话是「这个版本先聚焦稳定性，引导页挪到 1.3 版」——<strong>字面含「稳定性」，关键词检索必中招</strong>，但 7/3 把引导页改回来的决定理由纯粹是用户体验，召回它就扣分。</p>
+    </div>
+    <p><strong>两条不许打折的硬线</strong>（其余指标允许误差）：拒答题必须 3/3——库里没证据却给出具体答案等于产品在编；冲突题必须 5/5 识别出「发生过变更」——做不到就退化成普通纪要工具，Granola 做得比它好，这项目没有存在理由。</p>
+    <p>还写了 <strong>judge 自己怎么被校准</strong>：人工先标 train 13 题 → judge 标同样 13 题 → 一致率 ≥ 0.90 才准上岗跑迭代 → 改一次 judge prompt 就重测一次。另外<em>引用命中不交给模型判</em>，那是集合运算，交给代码。</p>
+  </section>
+
+  <!-- 09 -->
+  <section>
+    <div class="sec-head">
+      <p class="kicker">面试叙事包</p>
+      <h2>白板二十分钟，怎么排</h2>
+    </div>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>分钟</th><th>讲什么</th></tr></thead>
+        <tbody>
+          <tr><td class="id">0–2</td><td>只讲问题，不讲功能：「三个月后没人记得当初为什么这么定」</td></tr>
+          <tr><td class="id">2–5</td><td>为什么现有工具解决不了 —— 它们的记忆单位是一场会</td></tr>
+          <tr><td class="id">5–12</td><td>白板画写入闸门（图 B），讲三个取舍：写什么、冲突听谁、召回给多少预算</td></tr>
+          <tr><td class="id">12–16</td><td>我怎么知道它是对的 —— 召回集 / 冲突用例 / 拒答率，三个都有数字</td></tr>
+          <tr><td class="id">16–20</td><td>代价与失败条件：为什么不做云、为什么只做 mac、<strong>什么情况下这个产品会失败</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout">
+      <p>最后四分钟最重要。<strong>主动讲失败条件的人，面试官当资深信号读；只讲亮点的人，当学生读。</strong></p>
+    </div>
+
+    <h3>四个必答追问（自问自答骨架）</h3>
+    <div class="qa">
+      <div>
+        <p class="q">两小时的会 + 三个月的历史，上下文放得下吗？</p>
+        <p class="nail">从来不全量注入。会议<em>内</em>分层压缩（turn → 段落摘要 → 议题），跨会议只走检索、绝不全量拼接；召回有硬预算（比如 8 条 claim / 1200 token），超了按「未决优先 → 高关联 → 近期」三档截断。关键是这个预算是<strong>写死的常量，不是模型自己决定的</strong>。</p>
+      </div>
+      <div>
+        <p class="q">你怎么知道记忆层是对的？</p>
+        <p class="nail">三层，都出数字：① 20 问召回集，人工标注答案与应召回的 claim；② 冲突用例——构造一场明确推翻前议的会，检查系统是并存标记还是静默覆盖；③ 引用强制的拒答率——问一个库里没证据的问题，它必须说不知道，圆出来就算失败。</p>
+      </div>
+      <div>
+        <p class="q">Granola 已经做了，你凭什么？</p>
+        <p class="nail">我不跟它比转写和纪要质量，那是它的主场。我比的是记忆单位：它记一场会，我记一个决定的生命周期。另外它的音频必须上云——在客户会议、内部战略会这些场景里这是硬否决项，而这恰好是最需要「三个月后能查」的那批会议。</p>
+      </div>
+      <div>
+        <p class="q">指标一旦被优化就会失效（Goodhart），你怎么防？</p>
+        <p class="nail">召回集分 train / held-out 两份，调优只碰前者，后者从不参与迭代。再加一条对抗集：专门放「看起来该召回、其实无关」的诱饵，防止系统学到「多召回就是好」这个捷径——没有这条，召回率会一路涨到 100%，然后纪要被无关历史淹没。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 -->
+  <section>
+    <div class="sec-head">
+      <p class="kicker">范围纪律</p>
+      <h2>明确不做什么</h2>
+    </div>
+    <ul>
+      <li><strong>不做实时字幕</strong> —— 录完再处理，省掉约 80% 的复杂度，且不影响核心价值主张</li>
+      <li><strong>不做团队协作 / 多人空间</strong> —— 没有账号体系就没有权限模型，这是 v1 能轻装的根本原因</li>
+      <li><strong>不做 Windows</strong> —— 见 D1</li>
+      <li><strong>不做日历集成 / 自动入会机器人</strong> —— 那是另一个产品，且会把你拖进各家会议软件的兼容地狱</li>
+      <li><strong>不做云托管</strong> —— 分享页是静态文件，没有服务器就没有运维、没有账单、没有数据合规问题</li>
+      <li><strong>不做移动端</strong></li>
+    </ul>
+  </section>
+
+  <!-- 11 -->
+  <section class="wide">
+    <div class="sec-head">
+      <p class="kicker">家底盘点</p>
+      <h2>能搬的与要新建的</h2>
+    </div>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>可直接搬</th><th>来源与证据</th></tr></thead>
+        <tbody>
+          <tr><td>SpeechAnalyzer 接入方案</td><td><code>meet-scribe/docs/spike-speechanalyzer.md</code> —— 含复现命令与实测数字</td></tr>
+          <tr><td>录音状态机（4h 硬上限、双路径合流）</td><td>F08，事故驱动的真实设计，非纸上谈兵</td></tr>
+          <tr><td>词级时间戳 × 说话人区间的 overlap 归属</td><td>meet-scribe 现有 turn 聚合逻辑</td></tr>
+          <tr><td>双人会议 fixture 生成脚本</td><td><code>gen_fixture.sh</code> —— 含「说话人 B 变调 -4 半音」这种踩过坑才有的细节</td></tr>
+          <tr><td>记忆四角色骨架</td><td>agent-memory-kit：librarian / reflector / retrieval / audit / evolve</td></tr>
+          <tr><td>harness 工程骨架</td><td>features.json + 三件套 + verify 硬闸门 + fixture 先行</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>必须新建</th><th>为什么不能在 meet-scribe 上长</th></tr></thead>
+        <tbody>
+          <tr><td>独立仓库</td><td>meet-scribe 混着你的 vault schema、iCloud 路径、个人 launchd 配置。<strong>脱敏成本高于重建成本</strong>，且作品集需要一份干净的提交历史。</td></tr>
+          <tr><td>Rust 核心</td><td>现状是 bash + Python，进不了 Tauri</td></tr>
+          <tr><td>记忆层 schema 与写入闸</td><td>meet-scribe 完全没有 —— 每场会独立成文就结束了。这正是新项目的全部增量。</td></tr>
+          <tr><td>桌面 UI、分享页</td><td>零基础，从头写</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout">
+      <p>换句话说：<strong>meet-scribe 从此的身份是「已验证的技术 spike」</strong>，不是新项目的前身。它继续当你的个人自动化，新项目拿走它的技术结论。两边不互相拖累。</p>
+    </div>
+  </section>
+
+  <!-- next -->
+  <section class="wide">
+    <div class="next">
+      <h2>下一步三个动作</h2>
+      <ol>
+        <li><strong>定名，然后建仓。</strong> mnemo / stele / 留痕 三选一（或你另起）。U3 的产出目前暂放 <code>~/meeting-memory/eval/</code>，定名后 <code>mv</code> 一条命令归位，再用 harness-init 补 features.json + 三件套。<span class="pill warn">唯一还挡着路的</span></li>
+        <li><strong>人工标 train 13 题</strong> → <code>train_labels.yaml</code>。不写代码，坐下来标。没有这份人工基线，judge 就没法校准，后面所有自动化分数都是悬空的。</li>
+        <li><strong>U1：真实录音。</strong> 拿一段脱敏真实会议（≥20min、≥3 人）验 SpeechAnalyzer 与 sherpa 在真实收音下的表现，顺带补上 meet-scribe 待办②那个第二 fixture。这是三个未知里唯一还没炸的。</li>
+        <li><strong>Rust 最小 demo。</strong> 跑通 sherpa-rs 的 <code>diarize.rs</code>，把 U2 的最后一个尾巴收掉——目前只确认了绑定存在，没做过真实编译链接。</li>
+      </ol>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  (function () {
+    var b = document.getElementById('tg');
+    b.addEventListener('click', function () {
+      var r = document.documentElement;
+      var cur = r.getAttribute('data-theme');
+      if (!cur) {
+        cur = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      r.setAttribute('data-theme', cur === 'dark' ? 'light' : 'dark');
+    });
+  })();
+</script>

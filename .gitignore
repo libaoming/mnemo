@@ -1,0 +1,13 @@
+venv/
+__pycache__/
+*.pyc
+.DS_Store
+
+# 音频与模型不进仓库
+*.wav
+*.m4a
+*.aiff
+*.onnx
+
+# 标注结果是个人产出，跑出来再决定要不要提交
+train_labels.yaml
