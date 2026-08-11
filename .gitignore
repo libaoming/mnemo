@@ -11,3 +11,4 @@ __pycache__/
 
 # 标注结果是个人产出，跑出来再决定要不要提交
 train_labels.yaml
+target/

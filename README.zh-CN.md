@@ -101,8 +101,14 @@ python eval/validate.py     # 交叉引用一致性 → RESULT=OK，exit 0
 | DER（collar=0.25） | **0.00%** | **0.00%** |
 | DER（collar=0 严格） | **1.07%**（int8） | 1.27% |
 | 分离耗时（46s 音频） | **5.47s** | 20.11s |
-| 打包增量 | **≈72 MB** | ≈410 MB+（光 torch 就 373 MB） |
-| Rust 绑定 | ✅ 官方 + `sherpa-rs` | ❌ 只能 Python sidecar |
+| 打包增量 | **≈98 MB** | ≈410 MB+（光 torch 就 373 MB） |
+| Rust 绑定 | ✅ [已端到端验证](spikes/rust-diarize/) | ❌ 只能 Python sidecar |
+
+Rust 那侧不是假设的，是真编译真跑过：它输出的 RTTM 与 Python 版**逐字节相同**，
+所以上面所有质量结论可以直接迁移。两个只有真编译才会暴露的问题：预编译 dylib 没写 rpath
+（解法在 `.cargo/config.toml`），以及 `sherpa-rs 0.6.8` 绑的 onnxruntime 是 **1.17.1**
+而 Python wheel 里是 1.27.0——这让 Rust 路径既更慢（11.8s vs 5.47s）又更大。
+S1 之前值得先解决，细节见 [`spikes/rust-diarize/`](spikes/rust-diarize/)。
 
 **转写 → Apple SpeechAnalyzer**（[spike](https://github.com/libaoming/meet-scribe/blob/main/docs/spike-speechanalyzer.md)）——
 46s 中文音频 0.54s 出结果，原生词级时间戳，零模型下载。
@@ -118,7 +124,7 @@ python eval/validate.py     # 交叉引用一致性 → RESULT=OK，exit 0
 
 | 切片 | 目标 | 出口条件 |
 |---|---|---|
-| S0 | 炸掉未知 | ✅ 分离 spike · ✅ 评估集 · ⬜ 真实录音 spike · ⬜ 最小 Rust demo |
+| S0 | 炸掉未知 | ✅ 分离 spike · ✅ 评估集 · ✅ Rust 构建已验证 · ⬜ 真实录音 spike |
 | S1 | 核心管线，无 UI | 音频 → `turns.json`，带说话人与词级时间戳 |
 | S2 | claim 抽取 | claim 落 SQLite，每条可回溯到音频的具体一秒 |
 | S3 | ★ 记忆层 | 冲突被并存标记而非覆盖；召回集达标 |

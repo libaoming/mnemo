@@ -1,0 +1,10 @@
+[package]
+name = "rust-diarize-spike"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+sherpa-rs = { version = "0.6.8", default-features = false, features = ["download-binaries"] }
+
+[profile.release]
+strip = true

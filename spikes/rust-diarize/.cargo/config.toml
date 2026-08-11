@@ -1,0 +1,6 @@
+# sherpa-rs 的 download-binaries 把预编译 dylib 丢进 target/<profile>/，
+# 但不给二进制写 rpath —— 直接跑会 dyld: no LC_RPATH's found。
+# @executable_path 让二进制在自己所在目录找 dylib，这也是 Tauri 打包时
+# dylib 与可执行文件同放 .app/Contents/MacOS/ 的形态。
+[build]
+rustflags = ["-C", "link-args=-Wl,-rpath,@executable_path"]

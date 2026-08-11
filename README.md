@@ -111,8 +111,15 @@ where the fixtures and the baseline already existed.
 | DER (collar=0.25) | **0.00%** | **0.00%** |
 | DER (collar=0, strict) | **1.07%** (int8) | 1.27% |
 | Diarization time (46s audio) | **5.47s** | 20.11s |
-| Bundle size added | **≈72 MB** | ≈410 MB+ (torch alone is 373 MB) |
-| Rust bindings | ✅ official + `sherpa-rs` | ❌ Python sidecar only |
+| Bundle size added | **≈98 MB** | ≈410 MB+ (torch alone is 373 MB) |
+| Rust bindings | ✅ [verified end-to-end](spikes/rust-diarize/) | ❌ Python sidecar only |
+
+The Rust side is not assumed — it was compiled and run. Its RTTM output is **byte-identical** to the
+Python version, so every quality result above transfers directly. Two things only a real build
+surfaces: the prebuilt dylib ships without an rpath (fix is in `.cargo/config.toml`), and
+`sherpa-rs 0.6.8` pins onnxruntime **1.17.1** while the Python wheel carries 1.27.0 — which makes the
+Rust path both slower (11.8s vs 5.47s) and larger. Worth fixing before S1, details in
+[`spikes/rust-diarize/`](spikes/rust-diarize/).
 
 **Transcription → Apple SpeechAnalyzer** ([spike](https://github.com/libaoming/meet-scribe/blob/main/docs/spike-speechanalyzer.md)) —
 46s of Chinese audio in 0.54s, word-level timestamps, zero model download.
@@ -129,7 +136,7 @@ difficulty", *not* "sherpa is good enough for real meetings". Real-recording val
 
 | Slice | Goal | Exit criteria |
 |---|---|---|
-| S0 | Close the unknowns | ✅ diarization spike · ✅ eval set · ⬜ real-recording spike · ⬜ minimal Rust demo |
+| S0 | Close the unknowns | ✅ diarization spike · ✅ eval set · ✅ Rust build verified · ⬜ real-recording spike |
 | S1 | Core pipeline, no UI | audio → `turns.json` with speakers and word-level timestamps |
 | S2 | Claim extraction | claims land in SQLite, each traceable back to a second of audio |
 | S3 | ★ Memory layer | conflicts kept and flagged rather than overwritten; recall set passes |
