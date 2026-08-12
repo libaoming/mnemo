@@ -63,11 +63,12 @@ dylib 与可执行文件同放 `.app/Contents/MacOS/` 的形态。加上之后�
 | `libonnxruntime.1.17.1.dylib` | 49 MB |
 | `libsherpa-onnx-c-api.dylib` | 8.5 MB |
 | 运行时小计 | **58 MB** |
-| segmentation 模型 (int8) | 1.5 MB |
+| segmentation 模型 (fp32) | 5.7 MB |
 | speaker embedding 模型 | 38 MB |
-| **总计** | **≈ 98 MB** |
+| **总计** | **≈ 102 MB** |
 
-⚠️ 这个数字**更正了早先 spike 文档里写的 72 MB**——那份是按 Python wheel 里的
+⚠️ 表中 segmentation 用 fp32：[U1 真实录音 spike](../real-recording/) 证明 int8 在真实录音上
+语音召回只有 14.3%，不可用。这个数字也**更正了早先 spike 文档里写的 72 MB**——那份是按 Python wheel 里的
 onnxruntime 28 MB 估的，Rust 侧实际绑的版本更大。结论不变（对比 pyannote 路线的 410 MB+
 仍有 4 倍优势），但公开的数字必须是实测的那个。
 

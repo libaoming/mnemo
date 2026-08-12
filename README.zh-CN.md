@@ -91,7 +91,7 @@ python eval/validate.py     # 交叉引用一致性 → RESULT=OK，exit 0
 
 ## 已验证的技术决策
 
-三个可能击沉架构的未知，已经用实测关掉两个——不是靠读文档。完整 spike 放在
+三个可能击沉架构的未知已经全部用实测关掉——不是靠读文档。最后一个还逼着下面这个选型重新想过，所以这一节请读到底。完整 spike 放在
 [meet-scribe](https://github.com/libaoming/meet-scribe) 仓库里，因为 fixture 和基线本来就在那儿。
 
 **说话人分离 → sherpa-onnx**（[spike](https://github.com/libaoming/meet-scribe/blob/main/docs/spike-sherpa-diarization.md)）
@@ -99,9 +99,9 @@ python eval/validate.py     # 交叉引用一致性 → RESULT=OK，exit 0
 | | sherpa-onnx | pyannote community-1 |
 |---|---|---|
 | DER（collar=0.25） | **0.00%** | **0.00%** |
-| DER（collar=0 严格） | **1.07%**（int8） | 1.27% |
+| DER（collar=0 严格） | 1.53%（fp32） | 1.27% |
 | 分离耗时（46s 音频） | **5.47s** | 20.11s |
-| 打包增量 | **≈98 MB** | ≈410 MB+（光 torch 就 373 MB） |
+| 打包增量 | **≈102 MB** | ≈410 MB+（光 torch 就 373 MB） |
 | Rust 绑定 | ✅ [已端到端验证](spikes/rust-diarize/) | ❌ 只能 Python sidecar |
 
 Rust 那侧不是假设的，是真编译真跑过：它输出的 RTTM 与 Python 版**逐字节相同**，
@@ -115,16 +115,30 @@ S1 之前值得先解决，细节见 [`spikes/rust-diarize/`](spikes/rust-diariz
 
 两者合起来意味着「采集 → 转写 → 分离」这条路**完全不需要 Python**，这正是 Tauri 桌面端可行的前提。
 
-⚠️ 两个 spike 都是在合成 fixture 上测的，而那个 fixture 里说话人 B 被降调了 4 个半音——
-否则两个同性别 TTS 音色会被聚成一个人。**难度是被刻意放宽过的**，两条路线都吃了这个便宜。
-诚实的读法是「同等难度下 sherpa 不劣于 pyannote」，**不是**「sherpa 在真实会议够用」。
-真实录音的验证仍未完成。
+### ⚠️ 更新：真实录音 spike 做完了，它推翻了上面大部分结论
+
+上面的数字来自合成 fixture，那里说话人 B 被降调了 4 个半音（否则两个同性别 TTS 音色会聚成一人）。
+难度是被刻意放宽过的，而原本写在这个位置的警告——*「诚实的读法是『同等难度下 sherpa 不劣于
+pyannote』，不是『sherpa 在真实会议够用』」*——被证明完全正确。
+
+在一段真实的 24.5 分钟、5 人、手机放桌上的远场录音上：
+
+| | fixture | 真实录音 |
+|---|---|---|
+| 自动聚类 | 2 人，正确 | **24 人（int8）/ 99 人（fp32）**，实际 5 人 |
+| int8 量化 | 比 fp32 *更准* | **语音召回 14.3%**，漏掉 83% 的话 |
+| 与 pyannote 的说话人混淆 | 0.00% | **27.67%** |
+
+只有速度迁移过来了，而且更好（24.5 分钟音频跑出 8.2x 实时）。**不要用 int8。**
+sherpa 仍然可用，但前提是 fp32 **且**事先知道说话人数——而一个会议工具没法每次录音前先问
+今天几个人开会，所以**双轨分离（麦克风 vs 系统音）从兜底方案升级为 v1 主方案**。
+完整记录（含一条被证伪的假设）：[`spikes/real-recording/`](spikes/real-recording/)。
 
 ## 路线图
 
 | 切片 | 目标 | 出口条件 |
 |---|---|---|
-| S0 | 炸掉未知 | ✅ 分离 spike · ✅ 评估集 · ✅ Rust 构建已验证 · ⬜ 真实录音 spike |
+| S0 | 炸掉未知 | ✅ 四项全完成 —— 分离 · 评估集 · Rust 构建 · 真实录音（它逼着 D3 重新想过）|
 | S1 | 核心管线，无 UI | 音频 → `turns.json`，带说话人与词级时间戳 |
 | S2 | claim 抽取 | claim 落 SQLite，每条可回溯到音频的具体一秒 |
 | S3 | ★ 记忆层 | 冲突被并存标记而非覆盖；召回集达标 |
